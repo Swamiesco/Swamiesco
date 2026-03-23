@@ -1,0 +1,17 @@
+{
+  "name": "YOURLIFT - Factures & Devis",
+  "short_name": "YOURLIFT",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0A0A12",
+  "theme_color": "#6C3EFF",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

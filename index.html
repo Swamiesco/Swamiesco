@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0A0A12"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/svg+xml" href="icon.svg"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+<title>YOURLIFT - Factures & Devis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0A0A12;--card:rgba(255,255,255,0.03);--border:rgba(255,255,255,0.07);--border-h:rgba(255,255,255,0.12);--text:#E4E4F0;--text2:rgba(255,255,255,0.4);--text3:rgba(255,255,255,0.25);--purple:#6C3EFF;--cyan:#00C2FF;--green:#00DC82;--yellow:#FFB400;--red:#FF4646;--gray:#9696B4;--grad:linear-gradient(135deg,#6C3EFF,#00C2FF);}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden;}
+.glow-1{position:fixed;top:-200px;left:-100px;width:600px;height:600px;background:radial-gradient(circle,rgba(100,60,255,0.08)0%,transparent 70%);pointer-events:none;z-index:0;}
+.glow-2{position:fixed;bottom:-150px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(0,180,255,0.06)0%,transparent 70%);pointer-events:none;z-index:0;}
+/* SIDEBAR */
+aside{width:250px;min-height:100vh;background:rgba(255,255,255,0.02);border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s ease;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;backdrop-filter:blur(2px);}
+.overlay.show{display:block;}
+.logo-area{padding:28px 20px 24px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:40px;height:40px;background:var(--grad);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
+.logo-name{font-size:17px;font-weight:800;letter-spacing:2px;color:#fff;}
+.logo-sub{font-size:9px;color:var(--text3);letter-spacing:1.5px;margin-top:2px;}
+nav{padding:18px 10px;flex:1;overflow-y:auto;}
+.nav-sl{font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:2px;padding:0 12px 10px;text-transform:uppercase;}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:10px;border:none;border-left:3px solid transparent;background:transparent;color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .2s;text-align:left;margin-bottom:2px;font-family:inherit;}
+.nav-btn:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);}
+.nav-btn.active{background:linear-gradient(135deg,rgba(108,62,255,0.15),rgba(0,194,255,0.08));color:#fff;font-weight:600;border-left-color:var(--purple);}
+.nav-badge{margin-left:auto;background:var(--purple);color:#fff;border-radius:20px;font-size:10px;padding:2px 8px;font-weight:700;}
+.nav-icon{font-size:17px;width:20px;text-align:center;}
+.sidebar-user{padding:14px;border-top:1px solid rgba(255,255,255,0.05);}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);}
+.user-av{width:34px;height:34px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;color:#fff;}
+.user-email{font-size:10px;color:var(--text3);}
+/* MAIN */
+main{flex:1;overflow-y:auto;position:relative;z-index:5;margin-left:250px;transition:margin-left .3s ease;}
+header{padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:0;background:rgba(10,10,18,0.96);backdrop-filter:blur(20px);z-index:20;}
+.header-left{display:flex;align-items:center;gap:14px;}
+.hamburger{display:none;width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;}
+.header-title{font-size:21px;font-weight:800;color:#fff;letter-spacing:-0.3px;}
+.header-date{font-size:12px;color:var(--text3);margin-top:3px;}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.search-wrap{position:relative;}
+.search-input{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:8px 14px 8px 34px;color:#fff;font-size:13px;width:200px;outline:none;font-family:inherit;transition:all .2s;}
+.search-input:focus{width:240px;border-color:rgba(108,62,255,0.4);}
+.search-input::placeholder{color:var(--text3);}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none;}
+.btn-new{background:var(--grad);border:none;border-radius:10px;padding:9px 18px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.btn-new:hover{opacity:0.88;transform:translateY(-1px);}
+.content{padding:28px;}
+.page{display:none;}.page.active{display:block;}
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:all .25s;}
+.stat-card:hover{border-color:var(--border-h);transform:translateY(-2px);}
+.stat-bar{position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.stat-label{font-size:10px;color:var(--text2);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.stat-ib{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.stat-value{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:6px;}
+.stat-sub{font-size:11px;font-weight:600;}
+/* FILTER ROW */
+.filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
+.filter-btn:hover{border-color:rgba(108,62,255,0.3);color:rgba(255,255,255,0.7);}
+.filter-btn.active{border-color:var(--purple);background:rgba(108,62,255,0.18);color:#B39DFF;}
+.filter-count{font-size:12px;color:var(--text3);white-space:nowrap;}
+/* INVOICE/DEVIS LIST */
+.doc-list{display:flex;flex-direction:column;gap:10px;}
+.doc-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;}
+.doc-card:hover{background:rgba(255,255,255,0.04);border-color:var(--border-h);}
+.doc-card.expanded{background:rgba(108,62,255,0.06);border-color:rgba(108,62,255,0.35);}
+.doc-row{display:flex;align-items:center;padding:16px 20px;gap:14px;}
+.doc-row-mobile{display:none;}
+.doc-av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.doc-av.inv{background:linear-gradient(135deg,rgba(108,62,255,0.25),rgba(0,194,255,0.15));color:#C4B5FF;}
+.doc-av.dev{background:linear-gradient(135deg,rgba(0,220,130,0.2),rgba(0,194,255,0.15));color:#7DFFCC;}
+.doc-info{flex:1;min-width:0;}
+.doc-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;}
+.doc-client{font-size:14px;font-weight:700;color:#fff;}
+.doc-id{font-size:10px;color:var(--text3);font-family:monospace;}
+.doc-email{font-size:11px;color:rgba(255,255,255,0.35);}
+.doc-col{text-align:center;min-width:85px;}
+.doc-col-label{font-size:10px;color:var(--text3);margin-bottom:2px;}
+.doc-col-val{font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);}
+.doc-col-val.overdue{color:var(--red);}
+.status-col{min-width:105px;text-align:center;}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;}
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.doc-amount{text-align:right;min-width:110px;}
+.doc-amount-val{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;}
+.doc-amount-cur{font-size:10px;color:var(--text3);font-weight:600;}
+.doc-actions{display:flex;gap:5px;margin-left:6px;}
+.action-btn{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:rgba(255,255,255,0.5);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.action-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.action-btn.del:hover{background:rgba(255,70,70,0.15);color:var(--red);border-color:rgba(255,70,70,0.3);}
+.action-btn.convert:hover{background:rgba(0,220,130,0.12);color:var(--green);border-color:rgba(0,220,130,0.3);}
+/* DETAIL PANEL */
+.doc-detail{border-top:1px solid rgba(108,62,255,0.2);background:rgba(108,62,255,0.03);}
+.doc-totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:18px 22px;}
+.det-box{padding:13px 16px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);}
+.det-box.hl{background:rgba(108,62,255,0.12);border-color:rgba(108,62,255,0.25);}
+.det-label{font-size:11px;color:var(--text2);margin-bottom:5px;}
+.det-val{font-size:16px;font-weight:800;color:#fff;}
+.det-box.hl .det-val{color:#B39DFF;}
+.lines-table{margin:16px 22px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.lines-hd{display:grid;grid-template-columns:1fr 70px 110px 110px;padding:10px 16px;background:rgba(255,255,255,0.04);font-size:10px;font-weight:700;color:rgba(255,255,255,0.35);letter-spacing:.8px;text-transform:uppercase;gap:8px;}
+.lines-row{display:grid;grid-template-columns:1fr 70px 110px 110px;padding:11px 16px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;gap:8px;align-items:center;transition:background .15s;}
+.lines-row:hover{background:rgba(255,255,255,0.03);}
+.ln{color:rgba(255,255,255,0.85);font-weight:500;}.lc{font-size:10px;color:var(--text3);margin-top:2px;}
+.lq{color:rgba(255,255,255,0.6);text-align:center;}.lp{color:rgba(255,255,255,0.6);text-align:right;}.lt{color:#B39DFF;font-weight:700;text-align:right;}
+/* EMPTY STATE */
+.empty{text-align:center;padding:70px 0;color:rgba(255,255,255,0.2);}
+.empty-icon{font-size:48px;margin-bottom:14px;opacity:.5;}
+.empty-text{font-size:15px;font-weight:600;margin-bottom:6px;}
+.empty-sub{font-size:12px;color:var(--text3);}
+/* MODAL */
+.modal-bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:500;backdrop-filter:blur(5px);align-items:flex-start;justify-content:center;padding:20px 16px;overflow-y:auto;}
+.modal-bd.open{display:flex;}
+.modal{background:#0E0E1C;border:1px solid rgba(255,255,255,0.08);border-radius:18px;width:100%;max-width:640px;margin:auto;box-shadow:0 32px 64px rgba(0,0,0,0.6);animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97);}to{opacity:1;transform:none;}}
+.modal-hd{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;}
+.modal-hd-title{font-size:17px;font-weight:800;color:#fff;}
+.modal-hd-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.modal-x{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-x:hover{background:rgba(255,70,70,0.12);color:var(--red);border-color:rgba(255,70,70,0.25);}
+.modal-body{padding:22px 24px;display:flex;flex-direction:column;gap:16px;max-height:65vh;overflow-y:auto;}
+.modal-sep{border:none;border-top:1px solid rgba(255,255,255,0.05);}
+.f-sec{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px;}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.f-group{display:flex;flex-direction:column;gap:5px;}
+.f-label{font-size:11px;color:var(--text2);font-weight:500;}
+.f-input,.f-select,.f-textarea{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:9px;padding:9px 13px;color:#fff;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;width:100%;}
+.f-textarea{resize:vertical;min-height:60px;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:rgba(108,62,255,0.45);background:rgba(108,62,255,0.04);}
+.f-input::placeholder,.f-textarea::placeholder{color:rgba(255,255,255,0.2);}
+.f-select option{background:#12121E;}
+.f-full{grid-column:1/-1;}
+/* CATALOG & LINES */
+.lines-sec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+.lines-sec-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;}
+.btn-add{display:flex;align-items:center;gap:6px;background:rgba(108,62,255,0.12);border:1px solid rgba(108,62,255,0.25);border-radius:8px;padding:6px 12px;color:#B39DFF;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn-add:hover{background:rgba(108,62,255,0.22);color:#fff;}
+.btn-manual{padding:6px 12px;border-radius:8px;border:1px solid rgba(108,62,255,0.3);background:rgba(108,62,255,0.08);color:#B39DFF;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-manual:hover{background:rgba(108,62,255,0.18);color:#fff;}
+.cat-dd{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.cat-sw{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.05);position:relative;}
+.cat-s{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:7px 12px 7px 30px;color:#fff;font-size:12px;font-family:inherit;outline:none;width:100%;}
+.cat-s::placeholder{color:var(--text3);}
+.cat-si{position:absolute;left:24px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none;}
+.cat-scroll{max-height:220px;overflow-y:auto;}
+.cat-group{border-bottom:1px solid rgba(255,255,255,0.04);}
+.cat-group:last-child{border-bottom:none;}
+.cat-ghd{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer;transition:background .15s;user-select:none;}
+.cat-ghd:hover{background:rgba(255,255,255,0.03);}
+.cat-gname{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.5px;}
+.cat-garrow{font-size:9px;color:rgba(255,255,255,0.2);transition:transform .2s;}
+.cat-group.open .cat-garrow{transform:rotate(180deg);}
+.cat-items{display:none;padding:0 6px 6px;}
+.cat-group.open .cat-items{display:block;}
+.cat-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:7px;cursor:pointer;transition:all .12s;gap:8px;}
+.cat-item:hover{background:rgba(108,62,255,0.1);}
+.cat-item.added{background:rgba(0,220,130,0.06);}
+.cat-iname{font-size:12px;color:rgba(255,255,255,0.6);flex:1;}
+.cat-item:hover .cat-iname{color:#fff;}
+.cat-item.added .cat-iname{color:var(--green);}
+.cat-iprice{font-size:10px;color:var(--text3);margin-right:6px;}
+.cat-ibtn{width:20px;height:20px;border-radius:5px;border:1px solid rgba(108,62,255,0.3);background:rgba(108,62,255,0.15);color:#B39DFF;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;}
+.cat-ibtn:hover{background:rgba(108,62,255,0.35);color:#fff;}
+.cat-item.added .cat-ibtn{border-color:rgba(0,220,130,0.3);background:rgba(0,220,130,0.12);color:var(--green);}
+.manual-dd{padding:12px;background:rgba(108,62,255,0.05);border:1px solid rgba(108,62,255,0.18);border-radius:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;}
+.manual-dd-row{display:grid;grid-template-columns:80px 1fr auto;gap:8px;align-items:center;}
+.btn-m-add{padding:8px 14px;border-radius:8px;border:none;background:var(--grad);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:opacity .2s;}
+.btn-m-add:hover{opacity:.85;}
+/* AUTOCOMPLETE */
+.ac-wrap{position:relative;}
+.ac-list{display:none;position:absolute;top:100%;left:0;right:0;background:#13132A;border:1px solid rgba(108,62,255,0.35);border-radius:10px;margin-top:4px;max-height:200px;overflow-y:auto;z-index:10;box-shadow:0 12px 32px rgba(0,0,0,0.5);}
+.ac-list.show{display:block;}
+.ac-item{padding:9px 14px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .12s;border-bottom:1px solid rgba(255,255,255,0.04);}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover,.ac-item.ac-active{background:rgba(108,62,255,0.18);}
+.ac-item-name{color:rgba(255,255,255,0.85);font-weight:500;}
+.ac-item-cat{font-size:10px;color:var(--text3);margin-left:8px;}
+.ac-item-price{font-size:11px;color:#B39DFF;font-weight:600;white-space:nowrap;}
+.ac-hint{padding:8px 14px;font-size:10px;color:var(--text3);text-align:center;}
+.sel-lines{display:flex;flex-direction:column;gap:6px;}
+.sel-empty{text-align:center;padding:18px;border:1px dashed var(--border);border-radius:10px;font-size:12px;color:rgba(255,255,255,0.2);}
+.sel-line{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(108,62,255,0.06);border:1px solid rgba(108,62,255,0.15);border-radius:9px;transition:all .15s;}
+.sel-line:hover{border-color:rgba(108,62,255,0.3);}
+.sel-li{flex:1;min-width:0;}
+.sel-ln{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sel-lc{font-size:10px;color:var(--text3);margin-top:1px;}
+.sel-qty{width:48px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;padding:5px 6px;color:#fff;font-size:12px;font-family:inherit;text-align:center;outline:none;}
+.sel-pu{width:88px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:#fff;font-size:12px;font-family:inherit;text-align:right;outline:none;}
+.sel-ttl{min-width:76px;text-align:right;font-size:12px;font-weight:700;color:#B39DFF;}
+.sel-rm{width:22px;height:22px;border-radius:5px;background:rgba(255,70,70,0.08);border:1px solid rgba(255,70,70,0.18);color:var(--red);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;}
+.sel-rm:hover{background:rgba(255,70,70,0.2);}
+/* SUMMARY BOX */
+.modal-sum{background:rgba(108,62,255,0.07);border:1px solid rgba(108,62,255,0.18);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;}
+.sum-row span:first-child{color:var(--text2);}
+.sum-row span:last-child{color:rgba(255,255,255,0.8);font-weight:600;}
+.sum-total{padding-top:9px;border-top:1px solid rgba(108,62,255,0.2);margin-top:2px;}
+.sum-total span{font-size:15px!important;font-weight:800!important;color:#B39DFF!important;}
+.modal-ft{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;justify-content:flex-end;}
+.btn-cancel{padding:9px 18px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-cancel:hover{background:rgba(255,255,255,0.04);color:#fff;}
+.btn-save{padding:9px 22px;border-radius:9px;border:none;background:var(--grad);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-save:hover{opacity:.88;transform:translateY(-1px);}
+/* CLIENTS TABLE */
+.clients-grid{display:grid;gap:12px;}
+.client-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .2s;cursor:pointer;}
+.client-card:hover{border-color:var(--border-h);transform:translateY(-1px);}
+.client-av{width:48px;height:48px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;}
+.client-info{flex:1;min-width:0;}
+.client-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:3px;}
+.client-email{font-size:12px;color:var(--text2);}
+.client-stats{display:flex;gap:20px;text-align:center;}
+.client-stat-label{font-size:10px;color:var(--text3);margin-bottom:2px;}
+.client-stat-val{font-size:14px;font-weight:700;color:#fff;}
+/* DASHBOARD CHART */
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;}
+.chart-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:18px;}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:10px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;}
+.chart-bar{width:100%;border-radius:6px 6px 0 0;transition:height .6s ease;min-height:4px;}
+.chart-bar-label{font-size:9px;color:var(--text3);font-weight:600;}
+.chart-bar-val{font-size:9px;color:var(--text2);font-weight:700;}
+/* PARAMS */
+.params-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.params-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+/* RECENT LIST */
+.recent-section{margin-bottom:20px;}
+.recent-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.recent-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border);margin-bottom:6px;transition:all .15s;cursor:pointer;}
+.recent-item:hover{border-color:var(--border-h);}
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,20,0.97);border-top:1px solid var(--border);backdrop-filter:blur(20px);z-index:200;padding:8px 0;padding-bottom:env(safe-area-inset-bottom,8px);}
+.bnav-inner{display:flex;justify-content:space-around;}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text2);cursor:pointer;padding:6px 8px;border-radius:10px;font-family:inherit;min-width:48px;transition:color .2s;}
+.bnav-btn.active{color:#B39DFF;}
+.bnav-icon{font-size:18px;}.bnav-label{font-size:9px;font-weight:600;}
+/* TOAST */
+.toast{position:fixed;bottom:80px;right:24px;background:rgba(108,62,255,0.95);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:600;transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;backdrop-filter:blur(10px);}
+.toast.show{transform:translateY(0);opacity:1;}
+/* CONFIRM DIALOG */
+.confirm-bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:550;backdrop-filter:blur(3px);align-items:center;justify-content:center;}
+.confirm-bd.open{display:flex;}
+.confirm-box{background:#0E0E1C;border:1px solid var(--border);border-radius:16px;padding:28px;max-width:380px;width:90%;text-align:center;animation:modalIn .2s ease;}
+.confirm-title{font-size:16px;font-weight:800;color:#fff;margin-bottom:8px;}
+.confirm-msg{font-size:13px;color:var(--text2);margin-bottom:20px;}
+.confirm-btns{display:flex;gap:8px;justify-content:center;}
+.btn-danger{padding:9px 22px;border-radius:9px;border:none;background:linear-gradient(135deg,#FF4646,#FF6B6B);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+/* RESPONSIVE */
+@media(max-width:860px){aside{transform:translateX(-100%);}aside.open{transform:translateX(0);}main{margin-left:0;}.hamburger{display:flex;}.search-input{width:140px;}}
+@media(max-width:640px){header{padding:14px 16px;}.header-title{font-size:17px;}.header-date{display:none;}.search-wrap{display:none;}.btn-new{padding:8px 12px;font-size:12px;}.content{padding:16px 14px 90px;}.stats-grid{grid-template-columns:1fr 1fr;gap:10px;}.stat-value{font-size:16px;}.doc-row{display:none!important;}.doc-row-mobile{display:flex!important;flex-direction:column;gap:12px;padding:14px 16px;}.bottom-nav{display:block;}.doc-totals{grid-template-columns:1fr;}.lines-hd,.lines-row{grid-template-columns:1fr 60px 90px;}.lines-hd>:last-child,.lines-row>:last-child{display:none;}.f-grid{grid-template-columns:1fr;}.modal-bd{padding:12px 8px;}.client-stats{display:none;}.chart-bars{height:120px;}}
+/* PRINT */
+@media print{body{background:#fff!important;color:#000!important;}aside,.bottom-nav,header,.overlay,.modal-bd,.glow-1,.glow-2{display:none!important;}main{margin-left:0!important;}.content{padding:0!important;}.page{display:none!important;}.page.printing{display:block!important;}}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="glow-1"></div><div class="glow-2"></div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<aside id="sidebar">
+  <div class="logo-area"><div class="logo-wrap"><div class="logo-icon">Y</div><div><div class="logo-name">YOURLIFT</div><div class="logo-sub">FACTURES & DEVIS</div></div></div></div>
+  <nav>
+    <div class="nav-sl">Menu</div>
+    <button class="nav-btn active" data-page="dashboard" onclick="goPage('dashboard',this)"><span class="nav-icon">&#9673;</span> Dashboard</button>
+    <button class="nav-btn" data-page="factures" onclick="goPage('factures',this)"><span class="nav-icon">&#9671;</span> Factures <span class="nav-badge" id="inv-badge">0</span></button>
+    <button class="nav-btn" data-page="devis" onclick="goPage('devis',this)"><span class="nav-icon">&#9672;</span> Devis <span class="nav-badge" id="dev-badge">0</span></button>
+    <button class="nav-btn" data-page="clients" onclick="goPage('clients',this)"><span class="nav-icon">&#9643;</span> Clients</button>
+    <button class="nav-btn" data-page="params" onclick="goPage('params',this)"><span class="nav-icon">&#9678;</span> Paramètres</button>
+  </nav>
+  <div class="sidebar-user"><div class="user-card"><div class="user-av">YL</div><div><div class="user-name">Admin YL</div><div class="user-email">admin@yourlift.ma</div></div></div></div>
+</aside>
+<main>
+  <header>
+    <div class="header-left">
+      <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+      <div><div class="header-title" id="page-title">Dashboard</div><div class="header-date" id="header-date"></div></div>
+    </div>
+    <div class="header-actions">
+      <div class="search-wrap"><span class="si">&#8981;</span><input class="search-input" id="search-input" type="text" placeholder="Rechercher..." oninput="onSearch()"/></div>
+      <button class="btn-new" id="btn-main-new" onclick="mainNewAction()">+ Nouveau</button>
+    </div>
+  </header>
+  <div class="content">
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="dash-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="dash-grid">
+        <div>
+          <div class="chart-wrap"><div class="chart-title">&#9679; Chiffre d'affaires mensuel (<span class="sys-currency">MAD</span>)</div><div class="chart-bars" id="dash-chart"></div></div>
+          <div class="recent-section"><div class="recent-title">&#9671; Dernières factures</div><div id="dash-recent-inv"></div></div>
+        </div>
+        <div>
+          <div class="recent-section"><div class="recent-title">&#9672; Derniers devis</div><div id="dash-recent-dev"></div></div>
+          <div class="recent-section"><div class="recent-title">&#9643; Clients récents</div><div id="dash-recent-cli"></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- FACTURES PAGE -->
+    <div class="page" id="page-factures">
+      <div class="stats-grid" id="inv-stats"></div>
+      <div class="filter-row"><div class="filter-tabs" id="inv-filter-tabs"></div><div class="filter-count" id="inv-filter-count"></div></div>
+      <div class="doc-list" id="inv-list"></div>
+    </div>
+    <!-- DEVIS PAGE -->
+    <div class="page" id="page-devis">
+      <div class="stats-grid" id="dev-stats"></div>
+      <div class="filter-row"><div class="filter-tabs" id="dev-filter-tabs"></div><div class="filter-count" id="dev-filter-count"></div></div>
+      <div class="doc-list" id="dev-list"></div>
+    </div>
+    <!-- CLIENTS PAGE -->
+    <div class="page" id="page-clients">
+      <div class="filter-row"><div class="filter-tabs"><button class="filter-btn active">Tous les clients</button></div><div class="filter-count" id="cli-count"></div></div>
+      <div class="clients-grid" id="cli-list"></div>
+    </div>
+    <!-- PARAMS PAGE -->
+    <div class="page" id="page-params">
+      <div class="params-section">
+        <div class="params-title">&#9678; Informations société</div>
+        <div class="f-grid">
+          <div class="f-group f-full"><label class="f-label">Nom de la société</label><input class="f-input" id="p-company" placeholder="YOURLIFT SARL"/></div>
+          <div class="f-group"><label class="f-label">Email</label><input class="f-input" id="p-email" type="email" placeholder="contact@yourlift.ma"/></div>
+          <div class="f-group"><label class="f-label">Téléphone</label><input class="f-input" id="p-phone" placeholder="+212 6XX XXX XXX"/></div>
+          <div class="f-group f-full"><label class="f-label">Adresse</label><input class="f-input" id="p-address" placeholder="Casablanca, Maroc"/></div>
+          <div class="f-group"><label class="f-label">ICE</label><input class="f-input" id="p-ice" placeholder="00000000000000"/></div>
+          <div class="f-group"><label class="f-label">TVA (%)</label><input class="f-input" id="p-tva" type="number" min="0" max="100" value="20"/></div>
+          <div class="f-group"><label class="f-label">Devise</label><input class="f-input" id="p-currency" placeholder="MAD, EUR, $..."/></div>
+          <div class="f-group f-full"><label class="f-label">Coordonnées Bancaires (RIB/IBAN)</label><input class="f-input" id="p-bank" placeholder="Nom de banque, RIB..."/></div>
+        </div>
+        <div style="margin-top:16px;text-align:right;"><button class="btn-save" onclick="saveParams()">Enregistrer</button></div>
+      </div>
+      <div class="params-section">
+        <div class="params-title">&#9888; Zone de données</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Importer, exporter ou réinitialiser toutes les données</p>
+        <div style="display:flex;gap:8px;">
+          <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)"/>
+          <button class="btn-add" onclick="document.getElementById('import-file').click()">&#8593; Importer JSON</button>
+          <button class="btn-add" onclick="exportData()">&#8595; Exporter JSON</button>
+          <button class="btn-manual" onclick="confirmReset()" style="border-color:rgba(255,70,70,0.3);color:var(--red);">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav"><div class="bnav-inner">
+  <button class="bnav-btn active" data-page="dashboard" onclick="goPage('dashboard',this)"><span class="bnav-icon">&#9673;</span><span class="bnav-label">Accueil</span></button>
+  <button class="bnav-btn" data-page="factures" onclick="goPage('factures',this)"><span class="bnav-icon">&#9671;</span><span class="bnav-label">Factures</span></button>
+  <button class="bnav-btn" data-page="devis" onclick="goPage('devis',this)"><span class="bnav-icon">&#9672;</span><span class="bnav-label">Devis</span></button>
+  <button class="bnav-btn" data-page="clients" onclick="goPage('clients',this)"><span class="bnav-icon">&#9643;</span><span class="bnav-label">Clients</span></button>
+  <button class="bnav-btn" data-page="params" onclick="goPage('params',this)"><span class="bnav-icon">&#9678;</span><span class="bnav-label">Config</span></button>
+</div></nav>
+<!-- INVOICE MODAL -->
+<div class="modal-bd" id="inv-modal" onclick="if(event.target===this)closeInvModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-hd-title" id="inv-modal-title">Nouvelle Facture</div><div class="modal-hd-sub">Renseignez les informations et ajoutez les lignes</div></div>
+      <button class="modal-x" onclick="closeInvModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="f-sec">Informations client</div>
+        <div class="f-grid">
+          <div class="f-group f-full"><label class="f-label">Client</label>
+            <select class="f-select" id="fi-client-sel" onchange="onClientSelect('inv')"><option value="">-- Sélectionner ou saisir --</option></select>
+          </div>
+          <div class="f-group f-full"><label class="f-label">Nom du client</label><input class="f-input" id="fi-client" placeholder="Ex : Atlas Corp"/></div>
+          <div class="f-group f-full"><label class="f-label">Email</label><input class="f-input" id="fi-email" type="email" placeholder="billing@client.ma"/></div>
+          <div class="f-group"><label class="f-label">Date émission</label><input class="f-input" id="fi-date" type="date"/></div>
+          <div class="f-group"><label class="f-label">Échéance</label><input class="f-input" id="fi-due" type="date"/></div>
+          <div class="f-group f-full"><label class="f-label">Statut</label>
+            <select class="f-select" id="fi-status"><option value="Draft">Brouillon</option><option value="Pending" selected>En attente</option><option value="Paid">Payée</option></select>
+          </div>
+          <div class="f-group f-full"><label class="f-label">Notes</label><textarea class="f-textarea" id="fi-notes" placeholder="Notes optionnelles..."></textarea></div>
+        </div>
+      </div>
+      <hr class="modal-sep"/>
+      <div>
+        <div class="lines-sec-top">
+          <div class="lines-sec-lbl">Lignes de facturation <span id="fi-sel-count" style="color:var(--purple);margin-left:4px;font-size:10px;"></span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-add" onclick="toggleCat('inv')"><span id="fi-cat-icon">+</span> Catalogue</button>
+            <button class="btn-manual" onclick="toggleManual('inv')">&#9998; Article libre</button>
+          </div>
+        </div>
+        <div class="cat-dd" id="fi-cat-dd" style="display:none;"><div class="cat-sw"><span class="cat-si">&#8981;</span><input class="cat-s" id="fi-cat-s" placeholder="Rechercher un article..." oninput="renderCat('inv')"/></div><div class="cat-scroll" id="fi-cat-scroll"></div></div>
+        <div class="manual-dd" id="fi-manual-dd" style="display:none;">
+          <div class="ac-wrap"><input class="f-input" id="fi-m-name" placeholder="Tapez pour chercher un article..." oninput="onAcInput('inv')" onfocus="onAcInput('inv')" onkeydown="onAcKey(event,'inv')" autocomplete="off"/><div class="ac-list" id="fi-ac-list"></div></div>
+          <div class="manual-dd-row"><input class="f-input" id="fi-m-qty" type="number" min="1" value="1" placeholder="Qté"/><input class="f-input" id="fi-m-pu" type="number" min="0" value="0" placeholder="P.U. HT"/><button class="btn-m-add" onclick="addManual('inv')">+ Ajouter</button></div>
+        </div>
+        <div class="sel-lines" id="fi-sel-lines"></div>
+      </div>
+      <hr class="modal-sep"/>
+      <div class="modal-sum">
+        <div class="sum-row"><span>Sous-total HT</span><span id="fi-s-ht">0</span></div>
+        <div class="sum-row"><span>TVA (<span class="tva-rate">20</span>%)</span><span id="fi-s-tva">0</span></div>
+        <div class="sum-row sum-total"><span>Total TTC</span><span id="fi-s-ttc">0</span></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeInvModal()">Annuler</button>
+      <button class="btn-save" onclick="saveInvoice()">Créer la facture</button>
+    </div>
+  </div>
+</div>
+<!-- DEVIS MODAL -->
+<div class="modal-bd" id="dev-modal" onclick="if(event.target===this)closeDevModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-hd-title" id="dev-modal-title">Nouveau Devis</div><div class="modal-hd-sub">Renseignez les informations et ajoutez les lignes</div></div>
+      <button class="modal-x" onclick="closeDevModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="f-sec">Informations client</div>
+        <div class="f-grid">
+          <div class="f-group f-full"><label class="f-label">Client</label>
+            <select class="f-select" id="fd-client-sel" onchange="onClientSelect('dev')"><option value="">-- Sélectionner ou saisir --</option></select>
+          </div>
+          <div class="f-group f-full"><label class="f-label">Nom du client</label><input class="f-input" id="fd-client" placeholder="Ex : Atlas Corp"/></div>
+          <div class="f-group f-full"><label class="f-label">Email</label><input class="f-input" id="fd-email" type="email" placeholder="billing@client.ma"/></div>
+          <div class="f-group"><label class="f-label">Date émission</label><input class="f-input" id="fd-date" type="date"/></div>
+          <div class="f-group"><label class="f-label">Validité (jours)</label><input class="f-input" id="fd-validity" type="number" min="1" value="30"/></div>
+          <div class="f-group f-full"><label class="f-label">Statut</label>
+            <select class="f-select" id="fd-status"><option value="Draft">Brouillon</option><option value="Sent" selected>Envoyé</option><option value="Accepted">Accepté</option><option value="Refused">Refusé</option></select>
+          </div>
+          <div class="f-group f-full"><label class="f-label">Notes</label><textarea class="f-textarea" id="fd-notes" placeholder="Notes optionnelles..."></textarea></div>
+        </div>
+      </div>
+      <hr class="modal-sep"/>
+      <div>
+        <div class="lines-sec-top">
+          <div class="lines-sec-lbl">Lignes de devis <span id="fd-sel-count" style="color:var(--purple);margin-left:4px;font-size:10px;"></span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-add" onclick="toggleCat('dev')"><span id="fd-cat-icon">+</span> Catalogue</button>
+            <button class="btn-manual" onclick="toggleManual('dev')">&#9998; Article libre</button>
+          </div>
+        </div>
+        <div class="cat-dd" id="fd-cat-dd" style="display:none;"><div class="cat-sw"><span class="cat-si">&#8981;</span><input class="cat-s" id="fd-cat-s" placeholder="Rechercher un article..." oninput="renderCat('dev')"/></div><div class="cat-scroll" id="fd-cat-scroll"></div></div>
+        <div class="manual-dd" id="fd-manual-dd" style="display:none;">
+          <div class="ac-wrap"><input class="f-input" id="fd-m-name" placeholder="Tapez pour chercher un article..." oninput="onAcInput('dev')" onfocus="onAcInput('dev')" onkeydown="onAcKey(event,'dev')" autocomplete="off"/><div class="ac-list" id="fd-ac-list"></div></div>
+          <div class="manual-dd-row"><input class="f-input" id="fd-m-qty" type="number" min="1" value="1" placeholder="Qté"/><input class="f-input" id="fd-m-pu" type="number" min="0" value="0" placeholder="P.U. HT"/><button class="btn-m-add" onclick="addManual('dev')">+ Ajouter</button></div>
+        </div>
+        <div class="sel-lines" id="fd-sel-lines"></div>
+      </div>
+      <hr class="modal-sep"/>
+      <div class="modal-sum">
+        <div class="sum-row"><span>Sous-total HT</span><span id="fd-s-ht">0</span></div>
+        <div class="sum-row"><span>TVA (<span class="tva-rate">20</span>%)</span><span id="fd-s-tva">0</span></div>
+        <div class="sum-row sum-total"><span>Total TTC</span><span id="fd-s-ttc">0</span></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeDevModal()">Annuler</button>
+      <button class="btn-save" onclick="saveDevis()">Créer le devis</button>
+    </div>
+  </div>
+</div>
+<!-- CLIENT MODAL -->
+<div class="modal-bd" id="cli-modal" onclick="if(event.target===this)closeCliModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-hd-title" id="cli-modal-title">Nouveau Client</div><div class="modal-hd-sub">Informations du client</div></div>
+      <button class="modal-x" onclick="closeCliModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-grid">
+        <div class="f-group f-full"><label class="f-label">Nom / Raison sociale</label><input class="f-input" id="fc-name" placeholder="Atlas Corp"/></div>
+        <div class="f-group"><label class="f-label">Email</label><input class="f-input" id="fc-email" type="email" placeholder="contact@client.ma"/></div>
+        <div class="f-group"><label class="f-label">Téléphone</label><input class="f-input" id="fc-phone" placeholder="+212 6XX XXX XXX"/></div>
+        <div class="f-group f-full"><label class="f-label">Adresse</label><input class="f-input" id="fc-address" placeholder="Casablanca, Maroc"/></div>
+        <div class="f-group"><label class="f-label">ICE</label><input class="f-input" id="fc-ice" placeholder="00000000000000"/></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeCliModal()">Annuler</button>
+      <button class="btn-save" onclick="saveClient()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<!-- CONFIRM -->
+<div class="confirm-bd" id="confirm-bd">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Confirmer</div>
+    <div class="confirm-msg" id="confirm-msg"></div>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">Annuler</button>
+      <button class="btn-danger" id="confirm-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
