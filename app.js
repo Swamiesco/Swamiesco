@@ -17,7 +17,7 @@ const INV_SC={Paid:{bg:"rgba(0,220,130,0.12)",text:"#00DC82",dot:"#00DC82",label
 const DEV_SC={Draft:{bg:"rgba(150,150,180,0.12)",text:"#9696B4",dot:"#9696B4",label:"Brouillon"},Sent:{bg:"rgba(0,194,255,0.12)",text:"#00C2FF",dot:"#00C2FF",label:"Envoyé"},Accepted:{bg:"rgba(0,220,130,0.12)",text:"#00DC82",dot:"#00DC82",label:"Accepté"},Refused:{bg:"rgba(255,70,70,0.12)",text:"#FF4646",dot:"#FF4646",label:"Refusé"},Expired:{bg:"rgba(255,180,0,0.12)",text:"#FFB400",dot:"#FFB400",label:"Expiré"}};
 const INV_FL={All:"Toutes",Paid:"Payées",Pending:"En attente",Overdue:"En retard",Draft:"Brouillons"};
 const DEV_FL={All:"Tous",Draft:"Brouillons",Sent:"Envoyés",Accepted:"Acceptés",Refused:"Refusés"};
-const fmt=n=>n.toLocaleString("fr-MA")+" "+(D?.params?.currency||"MAD");
+const fmt=n=>n.toLocaleString("fr-MA")+" "+((D&&D.params&&D.params.currency)||"MAD");
 const today=()=>new Date().toISOString().split("T")[0];
 const makeAv=name=>name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
 
@@ -451,9 +451,8 @@ function renderSelLines(type){
 }
 function updateSum(type){
   const prefix=type==='inv'?'fi':'fd';
-  const rate=D.params.tvaRate/100;
   const ht=Object.values(modalSel[type]).reduce((a,l)=>a+l.qty*l.pu,0);
-  const tva=Math.round(ht*rate);
+  const tva=Math.round(ht*((D&&D.params&&D.params.tvaRate!==undefined?D.params.tvaRate:20)/100));
   document.getElementById(prefix+'-s-ht').innerHTML=fmt(Math.round(ht));
   document.getElementById(prefix+'-s-tva').innerHTML=fmt(tva);
   document.getElementById(prefix+'-s-ttc').innerHTML=fmt(Math.round(ht)+tva);
@@ -483,23 +482,28 @@ function saveInvoice(){
   const client=document.getElementById('fi-client').value.trim();
   if(!client){document.getElementById('fi-client').style.borderColor='#FF4646';document.getElementById('fi-client').focus();return;}
   document.getElementById('fi-client').style.borderColor='';
+  if(document.getElementById('fi-m-name') && document.getElementById('fi-m-name').value.trim()) addManual('inv');
   const lines=Object.entries(modalSel.inv).map(([name,l])=>({name,cat:l.cat,qty:l.qty,pu:l.pu}));
   if(!lines.length){toast('Ajoutez au moins une ligne !');return;}
   const ht=lines.reduce((a,l)=>a+l.qty*l.pu,0);
-  const tva=Math.round(ht*(D.params.tvaRate/100));
+  const tva=Math.round(ht*((D&&D.params&&D.params.tvaRate!==undefined?D.params.tvaRate:20)/100));
   const email=document.getElementById('fi-email').value||'billing@'+client.toLowerCase().replace(/\s+/g,'')+'.ma';
+  let savedId = '';
   if(editingInvId){
     const inv=D.invoices.find(i=>i.id===editingInvId);
     if(inv){Object.assign(inv,{client,email,ht:Math.round(ht),tva,amount:Math.round(ht)+tva,status:document.getElementById('fi-status').value,date:document.getElementById('fi-date').value,due:document.getElementById('fi-due').value,notes:document.getElementById('fi-notes').value,lines});}
     toast('Facture modifiée !');
+    savedId = editingInvId;
   } else {
     D.counters.inv++;
     const id='INV-2025-'+String(D.counters.inv).padStart(3,'0');
     D.invoices.unshift({id,client,email,ht:Math.round(ht),tva,amount:Math.round(ht)+tva,status:document.getElementById('fi-status').value,date:document.getElementById('fi-date').value,due:document.getElementById('fi-due').value,notes:document.getElementById('fi-notes').value,lines});
     toast('Facture créée !');
+    savedId = id;
   }
   autoAddClient(client,email);
   closeInvModal();saveData();renderPage();
+  setTimeout(()=>printDoc(savedId, 'inv'), 300);
 }
 function editInvoice(id){const inv=D.invoices.find(i=>i.id===id);if(inv)openInvModal(inv);}
 function delInvoice(id){showConfirm('Supprimer','Supprimer cette facture ?',()=>{D.invoices=D.invoices.filter(i=>i.id!==id);saveData();renderPage();toast('Facture supprimée');});}
@@ -528,23 +532,28 @@ function saveDevis(){
   const client=document.getElementById('fd-client').value.trim();
   if(!client){document.getElementById('fd-client').style.borderColor='#FF4646';document.getElementById('fd-client').focus();return;}
   document.getElementById('fd-client').style.borderColor='';
+  if(document.getElementById('fd-m-name') && document.getElementById('fd-m-name').value.trim()) addManual('dev');
   const lines=Object.entries(modalSel.dev).map(([name,l])=>({name,cat:l.cat,qty:l.qty,pu:l.pu}));
   if(!lines.length){toast('Ajoutez au moins une ligne !');return;}
   const ht=lines.reduce((a,l)=>a+l.qty*l.pu,0);
-  const tva=Math.round(ht*(D.params.tvaRate/100));
+  const tva=Math.round(ht*((D&&D.params&&D.params.tvaRate!==undefined?D.params.tvaRate:20)/100));
   const email=document.getElementById('fd-email').value||'contact@'+client.toLowerCase().replace(/\s+/g,'')+'.ma';
+  let savedId = '';
   if(editingDevId){
     const dev=D.devis.find(d=>d.id===editingDevId);
     if(dev){Object.assign(dev,{client,email,ht:Math.round(ht),tva,amount:Math.round(ht)+tva,status:document.getElementById('fd-status').value,date:document.getElementById('fd-date').value,validity:parseInt(document.getElementById('fd-validity').value)||30,notes:document.getElementById('fd-notes').value,lines});}
     toast('Devis modifié !');
+    savedId = editingDevId;
   } else {
     D.counters.dev++;
     const id='DEV-2025-'+String(D.counters.dev).padStart(3,'0');
     D.devis.unshift({id,client,email,ht:Math.round(ht),tva,amount:Math.round(ht)+tva,status:document.getElementById('fd-status').value,date:document.getElementById('fd-date').value,validity:parseInt(document.getElementById('fd-validity').value)||30,notes:document.getElementById('fd-notes').value,lines});
     toast('Devis créé !');
+    savedId = id;
   }
   autoAddClient(client,email);
   closeDevModal();saveData();renderPage();
+  setTimeout(()=>printDoc(savedId, 'dev'), 300);
 }
 function editDevis(id){const dev=D.devis.find(d=>d.id===id);if(dev)openDevModal(dev);}
 function delDevis(id){showConfirm('Supprimer','Supprimer ce devis ?',()=>{D.devis=D.devis.filter(d=>d.id!==id);saveData();renderPage();toast('Devis supprimé');});}
